@@ -22,16 +22,16 @@ Discord shows a playable embed.
 
 ## Configuration
 
-| Env var | Meaning |
-| --- | --- |
-| `EMBED_SIZE_LIMIT` | Discord inline-embed threshold (default `80MB` — the nominal ~100MB is soft and observed failing as low as 96MB). Not a hard cap — larger files still upload, but the app's OG page serves them as a thumbnail card instead of og:video player tags: Discord's media proxy must cache external videos to render a player, fails unpredictably near/above the soft limit, and **caches the failure** (the link stays embedless even after metadata changes — one shot). Read by both containers; env-controlled because Discord changes this number. |
-| `EMBED_SCRATCH_DIR` | Per-job download workspace. Must live on the SSD (same volume as staging). |
-| `EMBED_SCRATCH_LIMIT` | Max bytes the scratch dir may hold; admission-checked before a job starts. |
+| Env var               | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EMBED_SIZE_LIMIT`    | Discord inline-embed threshold (default `80MB` — the nominal ~100MB is soft and observed failing as low as 96MB). Not a hard cap — larger files still upload, but the app's OG page serves them as a thumbnail card instead of og:video player tags: Discord's media proxy must cache external videos to render a player, fails unpredictably near/above the soft limit, and **caches the failure** (the link stays embedless even after metadata changes — one shot). Read by both containers; env-controlled because Discord changes this number. |
+| `EMBED_SCRATCH_DIR`   | Per-job download workspace. Must live on the SSD (same volume as staging).                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `EMBED_SCRATCH_LIMIT` | Max bytes the scratch dir may hold; admission-checked before a job starts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Bot container gains `yt-dlp` + `ffmpeg`/`ffprobe`.
 
 **Staging capacity is shared through the filesystem, not IPC.** The server's
-staging admission already clips to the volume's *true* free space at runtime,
+staging admission already clips to the volume's _true_ free space at runtime,
 so bytes the bot's scratch holds automatically shrink what web-upload
 admission will grant. Symmetrically, the bot checks real free space (and its
 own `EMBED_SCRATCH_LIMIT`) before starting a download and **waits, abortable,
@@ -48,20 +48,20 @@ Goal: files that inline-play in Discord clients.
 - **Embeddable = mp4 or webm container, size within `EMBED_SIZE_LIMIT`.**
   Codecs are not otherwise policed: h264, h265, vp9, av1 all embed (h265
   doesn't play on iPhones — accepted for now, refine if complaints arrive).
-- Formats with *unknown* codecs in an mp4 container (e.g. Vimeo progressive)
+- Formats with _unknown_ codecs in an mp4 container (e.g. Vimeo progressive)
   are treated as compatible.
 - **No full re-encoding, ever.** Envelope changes are fine. Concretely:
   `--recode-video` is never passed; merging uses ffmpeg stream copy; container
   normalization uses `--merge-output-format` matched to the chosen codecs
   (mp4 for h264/aac, webm for vp9/opus). `--remux-video` semantics back this
-  guarantee: an unsupported codec/container combination *fails* rather than
+  guarantee: an unsupported codec/container combination _fails_ rather than
   silently re-encoding — such a failure surfaces as a normal job error.
 
 ## Phase 1 — probe
 
 `yt-dlp -J --no-playlist <url>` (implies `--simulate`; metadata only, a few
 seconds). Format selection happens **in our code**, not via `-f` filters
-(filters can't constrain the *sum* of a video+audio pair, and silently drop
+(filters can't constrain the _sum_ of a video+audio pair, and silently drop
 formats with unknown sizes). The chosen pair is later passed as explicit
 format ids (`-f 137+140` style) so what we probed is what we fetch.
 
@@ -75,7 +75,7 @@ Per-format size confidence tiers (validated against real sources 2026-07):
 4. **unknown** — nothing available.
 
 **Size lookups** (`size-resolver.ts`): right after the probe, formats that
-are still unsized *and* have a direct `http`/`https` URL (not a manifest) get
+are still unsized _and_ have a direct `http`/`https` URL (not a manifest) get
 a `HEAD` with yt-dlp's own `http_headers`, falling back to a 1-byte
 `Range: bytes=0-0` GET (total from `Content-Range`). The result is stored as
 `filesize`, so it ranks as **exact**. Motivating case: Instagram reels expose no
@@ -90,7 +90,7 @@ Labels use the frame's **short side** (`min(width, height)`), so portrait
 within one source.
 
 Classification is **per-format, not per-URL**: sources often mix sized and
-unsized formats at the same resolution (Vimeo exposes sizeless HLS *and*
+unsized formats at the same resolution (Vimeo exposes sizeless HLS _and_
 exact-size progressive mp4s) — prefer the sized sibling at equal quality.
 
 Merged size estimate = video + audio stream sizes; measured mux overhead is
@@ -175,7 +175,7 @@ catches mishaps (estimate undershoot, unexpected codec).
   dialogue — there's no valid "keep" outcome.
 
 **Design decision — why the check is pre-upload:** running verification on the
-scratch file *before* the tus upload dissolves the user-in-the-middle problem
+scratch file _before_ the tus upload dissolves the user-in-the-middle problem
 entirely. Finalize stays untouched and never waits on a human; in the normal
 path there is nothing to delete post-finalize, and the `/f/` link only comes
 into existence after the user's "keep". The upload service token therefore
@@ -236,7 +236,7 @@ Embed files carry their source metadata end to end:
   back to the invoked URL), plus nullable `view_count` and `uploaded_at`
   (probe `timestamp`, else `upload_date`) shown YouTube-style on the watch
   page when present. Written by the bot **directly into the
-  shared SQLite DB** right after the tus upload finalizes, *before* the reply
+  shared SQLite DB** right after the tus upload finalizes, _before_ the reply
   is posted — so a crawler unfurling the fresh link never races the metadata.
   A failed save is logged and never eats the link (card degrades to the
   filename). Web uploads have no row and keep first-iteration behavior.

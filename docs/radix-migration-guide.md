@@ -36,7 +36,7 @@ moment: alongside a feature, since it inflates the diff for no functional gain.
 
 shadcn's Base UI variant keeps the same exported names — `DropdownMenuContent`,
 `DialogContent`, `SelectItem` all still exist. The primitive swap (Radix
-`Content`/`Overlay` → Base UI `Popup`/`Positioner`/`Backdrop`) happens *inside* the
+`Content`/`Overlay` → Base UI `Popup`/`Positioner`/`Backdrop`) happens _inside_ the
 wrapper files, so consumers mostly don't notice.
 
 One thing does leak into app code: **`asChild` becomes `render`.**
@@ -50,11 +50,11 @@ This is the bulk of the work here — **14 call sites** outside `components/ui/`
 (23 total; the wrappers get replaced wholesale). They split into three kinds, and
 the kind matters (see gotcha 2):
 
-| kind | where | treatment |
-|---|---|---|
-| trigger wrapping a `Button` | `mobile-nav.tsx:34`, `preview-dialog.tsx:74,75,97`, `delete-file-button.tsx:59`, `download-file-button.tsx:18` | `render={<Button …/>}`, children move out |
-| **`Button` wrapping a link** | `site-header.tsx:75` (`<Link>`), `download-file-button.tsx:19` (`<a>`), `watch-view.tsx:73,79` (`<a>`) | **drop the Button** — use `buttonVariants({…})` as the link's className |
-| `DropdownMenuItem` wrapping `<Link>` | `mobile-nav.tsx:42,47,52,58` | `render={<Link …/>}` — `Menu.Item` renders a `<div>` and `role="menuitem"` on the anchor is correct here |
+| kind                                 | where                                                                                                          | treatment                                                                                                |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| trigger wrapping a `Button`          | `mobile-nav.tsx:34`, `preview-dialog.tsx:74,75,97`, `delete-file-button.tsx:59`, `download-file-button.tsx:18` | `render={<Button …/>}`, children move out                                                                |
+| **`Button` wrapping a link**         | `site-header.tsx:75` (`<Link>`), `download-file-button.tsx:19` (`<a>`), `watch-view.tsx:73,79` (`<a>`)         | **drop the Button** — use `buttonVariants({…})` as the link's className                                  |
+| `DropdownMenuItem` wrapping `<Link>` | `mobile-nav.tsx:42,47,52,58`                                                                                   | `render={<Link …/>}` — `Menu.Item` renders a `<div>` and `role="menuitem"` on the anchor is correct here |
 
 ## Test exposure: low
 
@@ -89,7 +89,7 @@ renders a Radix-backed primitive before assuming it's safe.
 The sibling project completed the same switch. Everything below actually bit,
 in the order it surfaced. Its `docs/radix-migration-guide.md` has the long form.
 
-**1. `asChild` left in place nests buttons.** Base UI composes by *merging into*
+**1. `asChild` left in place nests buttons.** Base UI composes by _merging into_
 the `render` element, so a leftover `asChild` renders both and puts a `<button>`
 inside a `<button>` — invalid HTML, React hydration error, and `asChild` itself
 lands on the DOM node as an unknown attribute. This was the only failure that
@@ -97,7 +97,7 @@ announced itself.
 
 **2. Never wrap a link in Base UI's `Button`.** The tempting translation is
 `<Button render={<a/>} nativeButton={false}>`. It is wrong: `nativeButton={false}`
-makes Base UI *add* `role="button"` to the anchor, which removes it from
+makes Base UI _add_ `role="button"` to the anchor, which removes it from
 `getByRole("link")` and misreports navigation to assistive tech. Use
 `buttonVariants({ variant, size })` as the link's className instead. **This is
 the single biggest item here** — 4 of the 14 call sites are this shape, one of
@@ -105,7 +105,7 @@ them a next/link `<Link>`.
 
 **3. `Select.Icon` ships a default `▼` child that `render` does not remove.** It
 gets merged into whatever you render, ending up inside the chevron SVG — invisible
-but present in `textContent`. Pass the icon as *children*, not via `render`. Only
+but present in `textContent`. Pass the icon as _children_, not via `render`. Only
 matters if you keep a Select; this project has one.
 
 **4. `Select.Value` renders the raw value, not the item's label.** Radix rendered
@@ -123,7 +123,7 @@ added component for classes your CSS doesn't define.
 
 **7. Your test suite will not catch gotcha 1.** All 40 of job-hunt's e2e specs
 passed while the console was throwing hydration errors — role and text assertions
-see the settled DOM, not the warning. Given this project's *low* test coverage of
+see the settled DOM, not the warning. Given this project's _low_ test coverage of
 the UI, that is the main risk here. Verify with a console listener:
 
 ```ts
@@ -138,7 +138,7 @@ preview dialog, delete confirm) and assert the collected list is empty.
 mid-`fade-in`/`zoom-in-95` — transparent background, staggered rows. Wait out the
 animation before diagnosing anything.
 
-**What did *not* need touching:** the theme layer. Every colour token resolved
+**What did _not_ need touching:** the theme layer. Every colour token resolved
 unchanged, and Base UI happens to set the same positioner variable names the
 popup classes use (`--available-height`, `--anchor-width`, `--transform-origin`)
 where Radix used `--radix-*`-prefixed ones — so no CSS port was needed. Check for

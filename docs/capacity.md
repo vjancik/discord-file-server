@@ -16,7 +16,7 @@ the ledger is in-memory and a second replica would break its guarantees.
   in-memory ledger, so N concurrent uploads can no longer collectively
   overrun the SSD while each individually passes its quota check.
 
-Both budgets are *bookkeeping*. At admission time each is additionally
+Both budgets are _bookkeeping_. At admission time each is additionally
 clipped to what the volume can physically absorb (`statfs`, `bavail`), minus
 1 GiB headroom for sidecars, thumbnails, and SQLite WAL growth. A clip means
 something outside the app is eating the disk (or the limit is oversized):
@@ -53,8 +53,8 @@ divisor shrinks.
 For an upload of size S, after the type policy and quota checks:
 
 1. **Storage first**: S plus all in-flight bytes must fit the storage budget
-   *and* the storage volume's physical free space (credit given for files the
-   quota plan will auto-delete). Staging drains *into* storage, so waiting
+   _and_ the storage volume's physical free space (credit given for files the
+   quota plan will auto-delete). Staging drains _into_ storage, so waiting
    never helps a full storage volume → these failures are immediate
    **rejects** (HTTP 413) and logged as errors.
 2. **Can it ever fit?** If S exceeds `min(STAGING_LIMIT, physical ceiling)`

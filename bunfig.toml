@@ -3,3 +3,8 @@
 preload = ["./src/test/setup-dom.ts"]
 # Keep bun test out of the Playwright specs in e2e/ (run those with `bun run test:e2e`).
 root = "src"
+
+[install]
+# Supply-chain guard: only resolve package versions published ≥ 3 days ago.
+# Versions already pinned in bun.lock are not re-checked.
+minimumReleaseAge = 259200

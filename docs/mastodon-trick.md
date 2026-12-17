@@ -14,8 +14,8 @@ inline-playable videos, and nothing OG-shaped can change that.
 
 fxtwitter/FxEmbed embeds show tweet text **and** a playable video **and** a
 "FxTwitter · <timestamp>" footer simultaneously. They do it by bypassing OG
-entirely: per their own source comment — *"Convince Discord that you are
-actually a Mastodon link lol"*.
+entirely: per their own source comment — _"Convince Discord that you are
+actually a Mastodon link lol"_.
 
 ## Mechanism (verified against the live service)
 
@@ -35,7 +35,7 @@ For requests whose User-Agent contains `Discordbot` (gated by their
    Discord renders the oEmbed author text as the stats row.
 2. **ActivityPub link** is the payload: a Mastodon-shaped status URL. The
    `<snowcode>` is their own encoding of the status id + render flags
-   (`src/helpers/snowcode.ts`), *not* the raw tweet id.
+   (`src/helpers/snowcode.ts`), _not_ the raw tweet id.
 3. Discord sees the `activity+json` alternate and switches to its **native
    Mastodon embed pipeline**: it calls the site's Mastodon REST API,
    `GET /api/v1/statuses/<snowcode>`, on the same host. (No nodeinfo /
@@ -60,12 +60,25 @@ Captured live response (trimmed) for a real tweet:
   "content": "There's a secret \"Ado Mode\" on Remix 8 of Rhythm Heaven!!<br><br><b><a href=\"...\">💬</a> 4 <a href=\"...\">🔁</a> 342 ...</b>",
   "created_at": "2026-07-16T15:21:31.000Z",
   "application": { "name": "Twitter Web App", "website": null },
-  "account": { "display_name": "makoyaki ...", "username": "makoyakii", "avatar": "https://pbs.twimg.com/..." },
-  "media_attachments": [{
-    "type": "video",
-    "url": "https://api.fxtwitter.com/2/go?url=https%3A%2F%2Fvideo.twimg.com%2F...",
-    "meta": { "original": { "width": 1280, "height": 720, "size": "1280x720", "aspect": 1.777 } }
-  }]
+  "account": {
+    "display_name": "makoyaki ...",
+    "username": "makoyakii",
+    "avatar": "https://pbs.twimg.com/..."
+  },
+  "media_attachments": [
+    {
+      "type": "video",
+      "url": "https://api.fxtwitter.com/2/go?url=https%3A%2F%2Fvideo.twimg.com%2F...",
+      "meta": {
+        "original": {
+          "width": 1280,
+          "height": 720,
+          "size": "1280x720",
+          "aspect": 1.777
+        }
+      }
+    }
+  ]
 }
 ```
 

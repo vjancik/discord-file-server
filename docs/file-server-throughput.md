@@ -15,16 +15,16 @@ config for it ships commented out in [Caddyfile](../Caddyfile) and
 
 ## The comparison
 
-| | TCP + BBR (h1/h2) | QUIC + CUBIC (h3) |
-|---|---|---|
-| Where congestion control runs | Linux kernel, per network namespace | Inside the application (Caddy uses quic-go) |
-| Algorithm | BBR (once enabled on the host/container) | CUBIC-style; Caddy has no option to change it |
-| Reaction to random packet loss | Models bandwidth and RTT, so isolated loss barely slows it | Loss-based: every loss cuts the sending window, so throughput collapses on long, lossy routes |
-| Single-stream throughput on a long fixed line | High, close to the available bandwidth | Limited per connection, often far below the line rate |
-| Where it shines | Bulk transfers and video streaming over fixed lines | Unreliable mobile networks, faster connection setup, no head-of-line blocking |
-| Extra host requirements | Load `tcp_bbr` and set it as the default (below) | UDP 443 open, larger UDP socket buffers (quic-go warns at startup if it can't raise them) |
+|                                               | TCP + BBR (h1/h2)                                          | QUIC + CUBIC (h3)                                                                             |
+| --------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Where congestion control runs                 | Linux kernel, per network namespace                        | Inside the application (Caddy uses quic-go)                                                   |
+| Algorithm                                     | BBR (once enabled on the host/container)                   | CUBIC-style; Caddy has no option to change it                                                 |
+| Reaction to random packet loss                | Models bandwidth and RTT, so isolated loss barely slows it | Loss-based: every loss cuts the sending window, so throughput collapses on long, lossy routes |
+| Single-stream throughput on a long fixed line | High, close to the available bandwidth                     | Limited per connection, often far below the line rate                                         |
+| Where it shines                               | Bulk transfers and video streaming over fixed lines        | Unreliable mobile networks, faster connection setup, no head-of-line blocking                 |
+| Extra host requirements                       | Load `tcp_bbr` and set it as the default (below)           | UDP 443 open, larger UDP socket buffers (quic-go warns at startup if it can't raise them)     |
 
-HTTP/3 has a *different* congestion controller, not a faster one. For
+HTTP/3 has a _different_ congestion controller, not a faster one. For
 streaming large files to clients on fixed lines, TCP with BBR generally does
 better. Pinning Caddy to `protocols h1 h2` puts every client on TCP, where BBR
 applies. BBR without the protocol switch only helps clients that happen to

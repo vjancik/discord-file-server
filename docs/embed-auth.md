@@ -53,20 +53,20 @@ Discord provider (src/auth/auth.ts), so every sign-in refreshes `name`,
 embed-time username on first sign-in. Interplay checks:
 
 - Placeholder emails are stable: `mapProfileToUser` feeds the override, and it
-  synthesizes the *same* `<discordId>@discord.placeholder.local` the bot
+  synthesizes the _same_ `<discordId>@discord.placeholder.local` the bot
   minted — the update is a no-op until Discord actually returns an email
   (i.e. `REQUIRE_EMAIL` is turned on), at which point the placeholder
   upgrades to the real address, as intended.
 - `emailVerified` is preserved when the email is unchanged (Better Auth
   compares before overwriting).
-- Edge: if the real email already exists on a *different* user row, the
+- Edge: if the real email already exists on a _different_ user row, the
   unique constraint fails the update and the sign-in errors. Only reachable
   with `REQUIRE_EMAIL` on and one person owning two Discord accounts —
   acceptable; surfaces loudly rather than corrupting.
 
 ## Part 2 — Upload service token
 
-Provisioning answers *ownership*; the bot still needs to push bytes through
+Provisioning answers _ownership_; the bot still needs to push bytes through
 the public tus endpoint **as** that user. It must not write `STORAGE_DIR` or
 `files` rows directly (see planned.md — the finalize pipeline must apply).
 
@@ -98,7 +98,7 @@ restart atomically.
 1. Timing-safe signature check against each configured secret.
 2. `exp` in the future (with leeway); `jti` unseen. **Consumption point:**
    tus is multi-request (create, then PATCHes), so the `jti` is consumed at
-   *upload creation*, after admission passes — a 429 "wait" retry does not
+   _upload creation_, after admission passes — a 429 "wait" retry does not
    burn it. Non-create requests verify signature + expiry only; they can't
    start new uploads, and reaching an existing one requires its unguessable
    upload URL.

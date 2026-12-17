@@ -112,18 +112,18 @@ Non-media files can't render as players, so they embed as a card: `og:title` is 
 
 Some Discord-side ceilings are accepted rather than fought (confirmed against live Discord):
 
-- **Large videos embed as a card, not a player.** Above the configured `EMBED_SIZE_LIMIT`, videos are given the card treatment on purpose: Discord's proxy chokes on caching large external files and caches the *failure*, which can leave a link permanently embedless, whereas a thumbnail card always embeds. The file still streams normally in a browser.
+- **Large videos embed as a card, not a player.** Above the configured `EMBED_SIZE_LIMIT`, videos are given the card treatment on purpose: Discord's proxy chokes on caching large external files and caches the _failure_, which can leave a link permanently embedless, whereas a thumbnail card always embeds. The file still streams normally in a browser.
 - Discord caches embeds per-URL server-side (iterate on OG tags with fresh short codes), and YouTube-style iframe players are limited to Discord's hardcoded domain allowlist (a raw `og:video` → mp4 gives an inline player anyway).
 
 ### Security model
 
-**Capability URLs, not per-download auth**: the same model as Discord's own CDN. The file ID is 128 bits of CSPRNG output in base64url, and possession of the URL *is* the authorization. This is a deliberate choice, not an omission: Discord hotlinking a file is the whole point, so gating downloads behind a login or Referer/Origin checks would break the product (and such checks are trivially spoofable anyway), while signed expiring URLs (S3-style) would break old Discord embeds, which re-fetch from origin indefinitely.
+**Capability URLs, not per-download auth**: the same model as Discord's own CDN. The file ID is 128 bits of CSPRNG output in base64url, and possession of the URL _is_ the authorization. This is a deliberate choice, not an omission: Discord hotlinking a file is the whole point, so gating downloads behind a login or Referer/Origin checks would break the product (and such checks are trivially spoofable anyway), while signed expiring URLs (S3-style) would break old Discord embeds, which re-fetch from origin indefinitely.
 
 What holds instead: **revocation.** Deleting a file removes the bytes, so every link dies at once (the DB row survives as a tombstone recording who deleted what, when). `X-Robots-Tag: noindex` plus `robots.txt` keep leaked links out of search engines (the realistic exposure vector), directory listing is off, and everything except the file bytes themselves sits behind an authenticated, guild-gated session. Upload-side defenses assume a hostile client: filenames are sanitized before touching disk or URLs, media MIME types are derived from extensions rather than the client's claim, and file contents are sniffed before publishing.
 
 ### Quota model
 
-**WIP: the current split is deliberately naive and expected to change.** Per-user quota is `STORAGE_LIMIT / active_users`, recomputed at upload time, where *active* means "currently holds at least one live file" (a first upload counts its owner into the divisor). It divides the whole budget evenly with no notion of priority or reservation. If the divisor grows and someone lands over their new quota, nothing is force-deleted: they just can't upload until they free space, or they opt into auto-delete, which removes their own oldest files (by upload date, ignoring review status) until the new upload fits. An optional `MAX_FILE_SIZE` caps single files below the quota. In-flight uploads count against the quota too, so concurrent uploads can't race past it.
+**WIP: the current split is deliberately naive and expected to change.** Per-user quota is `STORAGE_LIMIT / active_users`, recomputed at upload time, where _active_ means "currently holds at least one live file" (a first upload counts its owner into the divisor). It divides the whole budget evenly with no notion of priority or reservation. If the divisor grows and someone lands over their new quota, nothing is force-deleted: they just can't upload until they free space, or they opt into auto-delete, which removes their own oldest files (by upload date, ignoring review status) until the new upload fits. An optional `MAX_FILE_SIZE` caps single files below the quota. In-flight uploads count against the quota too, so concurrent uploads can't race past it.
 
 Separately from these per-user quotas, the [capacity model](#capacity-model) below guards against physically running out of disk: both the staging SSD and the storage disk are checked against their true free space at admission time, so uploads are held or rejected before a disk actually fills.
 
@@ -164,16 +164,16 @@ The guild gate runs inside Better Auth's `session.create.before` database hook (
 
 ## Stack
 
-| Concern | Choice |
-|---|---|
+| Concern             | Choice                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
 | Framework / runtime | Next.js 16 (App Router, standalone output) on **Bun**: dev, build, tests, and the production server |
-| Auth | Better Auth: Discord OAuth (`identify` + `guilds` scopes), Drizzle adapter |
-| Database | SQLite via `bun:sqlite` + Drizzle ORM; Litestream replication |
-| Uploads | tus (`@tus/server` + `@tus/file-store`), Uppy Dashboard |
-| Media | ffprobe/ffmpeg (metadata + thumbnails), magic-byte sniffing via `file-type` |
-| Edge | Caddy: automatic HTTPS, static file serving, reverse proxy |
-| UI | Tailwind v4 + shadcn/ui, TanStack Table, dark-first theme |
-| Quality | Biome, `bun test` (+ Testing Library/happy-dom), Playwright |
+| Auth                | Better Auth: Discord OAuth (`identify` + `guilds` scopes), Drizzle adapter                          |
+| Database            | SQLite via `bun:sqlite` + Drizzle ORM; Litestream replication                                       |
+| Uploads             | tus (`@tus/server` + `@tus/file-store`), Uppy Dashboard                                             |
+| Media               | ffprobe/ffmpeg (metadata + thumbnails), magic-byte sniffing via `file-type`                         |
+| Edge                | Caddy: automatic HTTPS, static file serving, reverse proxy                                          |
+| UI                  | Tailwind v4 + shadcn/ui, TanStack Table, dark-first theme                                           |
+| Quality             | Biome, `bun test` (+ Testing Library/happy-dom), Playwright                                         |
 
 Notably absent, on purpose: object storage (local disks are the point), a separate upload/link-resolver microservice (link resolution is one indexed lookup; the heavy lifting is Caddy's job), and TanStack Query (Server Components + Server Actions cover the UI's needs).
 
@@ -222,13 +222,13 @@ Requirements:
 
 The volume topology mirrors the storage design:
 
-| Mount | Maps to | Put it on |
-|---|---|---|
-| `HOST_STORAGE_DIR` | completed files, served by Caddy at `/f/*` | the large storage disk (e.g. an HDD) |
-| `HOST_STAGING_DIR` | in-progress tus uploads | an SSD |
-| `HOST_EMBED_SCRATCH_DIR` | `/embed_video` download scratch | the same SSD as staging |
-| `HOST_DB_DIR` | SQLite database | SSD |
-| `HOST_REPLICA_DIR` | Litestream replica | a *different* disk than the DB |
+| Mount                    | Maps to                                    | Put it on                            |
+| ------------------------ | ------------------------------------------ | ------------------------------------ |
+| `HOST_STORAGE_DIR`       | completed files, served by Caddy at `/f/*` | the large storage disk (e.g. an HDD) |
+| `HOST_STAGING_DIR`       | in-progress tus uploads                    | an SSD                               |
+| `HOST_EMBED_SCRATCH_DIR` | `/embed_video` download scratch            | the same SSD as staging              |
+| `HOST_DB_DIR`            | SQLite database                            | SSD                                  |
+| `HOST_REPLICA_DIR`       | Litestream replica                         | a _different_ disk than the DB       |
 
 After the first deploy, run the ops smoke checks at the bottom of the [manual checklist](docs/manual-embed-checklist.md), most importantly that a Range request against `/f/*` returns `206` (Discord video scrubbing depends on it).
 
@@ -267,30 +267,30 @@ BASE_URL=https://files.example.com   # dev mode otherwise mints localhost links
 bun run tunnel:dev   # starts only caddy + cloudflared, then `next dev` on the host
 ```
 
-The Cloudflare hostname config is untouched (still `caddy:80`). [Caddyfile.tunnel.dev](Caddyfile.tunnel.dev) proxies everything, including `/f/*` via the dev fallback route, to `host.docker.internal:3000`, and `allowedDevOrigins` in [next.config.ts](next.config.ts) lets the domain reach dev-only assets. Note this mode uses the *local dev* data paths (`./.data/*`, your user), not the container stack's `./data/*` (uid 1001): the two worlds stay isolated, so expect a fresh sign-in when switching, and comment `BASE_URL` back out for plain local dev.
+The Cloudflare hostname config is untouched (still `caddy:80`). [Caddyfile.tunnel.dev](Caddyfile.tunnel.dev) proxies everything, including `/f/*` via the dev fallback route, to `host.docker.internal:3000`, and `allowedDevOrigins` in [next.config.ts](next.config.ts) lets the domain reach dev-only assets. Note this mode uses the _local dev_ data paths (`./.data/*`, your user), not the container stack's `./data/*` (uid 1001): the two worlds stay isolated, so expect a fresh sign-in when switching, and comment `BASE_URL` back out for plain local dev.
 
 ### Configuration reference
 
-| Variable | Required | Meaning |
-|---|---|---|
-| `DOMAIN` | ✔ | Public hostname; Caddy site address and link base (`https://$DOMAIN`) |
-| `BASE_URL` | — | Overrides the derived base URL. Unset almost everywhere: dev derives `http://localhost:3000`, production `https://$DOMAIN`. Set it only when neither is right (e.g. [dev through the tunnel](#dev-server-through-the-tunnel)) |
-| `STORAGE_LIMIT` | ✔ | Total byte budget for stored files; raw bytes or `500GB` / `2TiB` style |
-| `STAGING_LIMIT` | ✔ | Total byte budget for the staging area (in-progress uploads); size it to the staging SSD ([capacity model](docs/capacity.md)) |
-| `MAX_FILE_SIZE` | — | Global per-file cap; unset = capped by the user's quota |
-| `DEFAULT_FILE_EXPIRY` | — | Default expiry for new files (`30d`, `12h`); unset = never |
-| `ALLOWED_GUILD_IDS` | ✔ | Comma-separated Discord guild IDs whose members may sign in |
-| `ADMIN_DISCORD_IDS` | ✔ | Comma-separated Discord user IDs with admin access |
-| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | ✔ | Discord OAuth application credentials |
-| `REQUIRE_EMAIL` | — | Ask Discord for the user's email at sign-in (`true`/`false`, default off). The app never uses it; off keeps email off the OAuth consent screen and stores a placeholder |
-| `BETTER_AUTH_SECRET` | ✔ | Session signing secret (≥ 32 random bytes) |
-| `STAGING_DIR` / `STORAGE_DIR` / `DATABASE_PATH` / `EMBED_SCRATCH_DIR` | ✔ | Data paths (fixed inside the containers; compose maps the `HOST_*` vars onto them). `EMBED_SCRATCH_DIR` is bot-only |
-| `HOST_STORAGE_DIR` / `HOST_STAGING_DIR` / `HOST_DB_DIR` / `HOST_REPLICA_DIR` / `HOST_EMBED_SCRATCH_DIR` | compose | Host directories mounted into the containers (see volume table above); must be writable by uid 1001 |
-| `CLOUDFLARE_TUNNEL_TOKEN` | tunnel only | `cloudflared` connector token for the [tunnel overlay](#deploying-over-a-cloudflare-tunnel) |
-| `DISCORD_BOT_TOKEN` | bot only | Bot token (same Discord application, Bot tab); enables the gateway connection |
-| `ADMIN_CHANNEL_ID` | bot only | Channel where pending uploads are posted with Approve/Reject buttons (usable by `ADMIN_DISCORD_IDS` only) |
-| `BOT_SERVICE_SECRET` | app + bot | HMAC secret(s) for `/embed_video` upload service tokens ([docs/embed-auth.md](docs/embed-auth.md)); comma-separate `new,old` while rotating; unset disables the command |
-| `EMBED_SIZE_LIMIT` / `EMBED_SCRATCH_LIMIT` / `HOST_EMBED_SCRATCH_DIR` | bot only | `/embed_video` knobs: Discord's inline-embed threshold (default 80MB) · scratch byte cap (default 10GB) · host SSD dir mounted as scratch ([docs/embed-video.md](docs/embed-video.md)) |
+| Variable                                                                                                | Required    | Meaning                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DOMAIN`                                                                                                | ✔           | Public hostname; Caddy site address and link base (`https://$DOMAIN`)                                                                                                                                                         |
+| `BASE_URL`                                                                                              | —           | Overrides the derived base URL. Unset almost everywhere: dev derives `http://localhost:3000`, production `https://$DOMAIN`. Set it only when neither is right (e.g. [dev through the tunnel](#dev-server-through-the-tunnel)) |
+| `STORAGE_LIMIT`                                                                                         | ✔           | Total byte budget for stored files; raw bytes or `500GB` / `2TiB` style                                                                                                                                                       |
+| `STAGING_LIMIT`                                                                                         | ✔           | Total byte budget for the staging area (in-progress uploads); size it to the staging SSD ([capacity model](docs/capacity.md))                                                                                                 |
+| `MAX_FILE_SIZE`                                                                                         | —           | Global per-file cap; unset = capped by the user's quota                                                                                                                                                                       |
+| `DEFAULT_FILE_EXPIRY`                                                                                   | —           | Default expiry for new files (`30d`, `12h`); unset = never                                                                                                                                                                    |
+| `ALLOWED_GUILD_IDS`                                                                                     | ✔           | Comma-separated Discord guild IDs whose members may sign in                                                                                                                                                                   |
+| `ADMIN_DISCORD_IDS`                                                                                     | ✔           | Comma-separated Discord user IDs with admin access                                                                                                                                                                            |
+| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`                                                           | ✔           | Discord OAuth application credentials                                                                                                                                                                                         |
+| `REQUIRE_EMAIL`                                                                                         | —           | Ask Discord for the user's email at sign-in (`true`/`false`, default off). The app never uses it; off keeps email off the OAuth consent screen and stores a placeholder                                                       |
+| `BETTER_AUTH_SECRET`                                                                                    | ✔           | Session signing secret (≥ 32 random bytes)                                                                                                                                                                                    |
+| `STAGING_DIR` / `STORAGE_DIR` / `DATABASE_PATH` / `EMBED_SCRATCH_DIR`                                   | ✔           | Data paths (fixed inside the containers; compose maps the `HOST_*` vars onto them). `EMBED_SCRATCH_DIR` is bot-only                                                                                                           |
+| `HOST_STORAGE_DIR` / `HOST_STAGING_DIR` / `HOST_DB_DIR` / `HOST_REPLICA_DIR` / `HOST_EMBED_SCRATCH_DIR` | compose     | Host directories mounted into the containers (see volume table above); must be writable by uid 1001                                                                                                                           |
+| `CLOUDFLARE_TUNNEL_TOKEN`                                                                               | tunnel only | `cloudflared` connector token for the [tunnel overlay](#deploying-over-a-cloudflare-tunnel)                                                                                                                                   |
+| `DISCORD_BOT_TOKEN`                                                                                     | bot only    | Bot token (same Discord application, Bot tab); enables the gateway connection                                                                                                                                                 |
+| `ADMIN_CHANNEL_ID`                                                                                      | bot only    | Channel where pending uploads are posted with Approve/Reject buttons (usable by `ADMIN_DISCORD_IDS` only)                                                                                                                     |
+| `BOT_SERVICE_SECRET`                                                                                    | app + bot   | HMAC secret(s) for `/embed_video` upload service tokens ([docs/embed-auth.md](docs/embed-auth.md)); comma-separate `new,old` while rotating; unset disables the command                                                       |
+| `EMBED_SIZE_LIMIT` / `EMBED_SCRATCH_LIMIT` / `HOST_EMBED_SCRATCH_DIR`                                   | bot only    | `/embed_video` knobs: Discord's inline-embed threshold (default 80MB) · scratch byte cap (default 10GB) · host SSD dir mounted as scratch ([docs/embed-video.md](docs/embed-video.md))                                        |
 
 ## Additional docs
 

@@ -41,13 +41,13 @@ ffmpeg -framerate 1/2.5 -pattern_type glob -i '*.png' \
 
 ## Knobs
 
-| Want | Change |
-|---|---|
-| Faster/slower pacing | `1/2.5` → `1/2` (2s) or `1/3` (3s) per frame |
-| Smaller width / file | `scale=1100` → `scale=900` |
-| Smoother gradients (GIF) | `dither=bayer:bayer_scale=3` → `dither=sierra2_4a` (larger file) |
-| Higher WebP quality | raise `-q:v 70` toward `90` |
-| Hold the last frame longer | duplicate the last PNG (e.g. `06.png` + `07.png`) |
+| Want                       | Change                                                           |
+| -------------------------- | ---------------------------------------------------------------- |
+| Faster/slower pacing       | `1/2.5` → `1/2` (2s) or `1/3` (3s) per frame                     |
+| Smaller width / file       | `scale=1100` → `scale=900`                                       |
+| Smoother gradients (GIF)   | `dither=bayer:bayer_scale=3` → `dither=sierra2_4a` (larger file) |
+| Higher WebP quality        | raise `-q:v 70` toward `90`                                      |
+| Hold the last frame longer | duplicate the last PNG (e.g. `06.png` + `07.png`)                |
 
 Notes:
 

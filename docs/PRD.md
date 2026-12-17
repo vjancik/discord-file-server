@@ -28,22 +28,22 @@ and receive links that embed correctly (image/video/audio players) when pasted i
 
 ## 2. Stack
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | **Next.js 16.2** (App Router, standalone output) | ⚠️ Breaking changes vs. training data — read `node_modules/next/dist/docs/` before coding (per AGENTS.md). One app: upload page, dashboards, admin, auth, short-link redirects, OG pages |
-| Runtime / tooling | **Bun** (instead of node & npm) | Also builds and runs the standalone Next.js output |
-| Language | TypeScript everywhere | |
-| Auth | **Better Auth** with Discord social login | Scopes: `identify`, `guilds` |
-| Database | **SQLite + Drizzle ORM** | Litestream for continuous backup |
-| Edge / TLS | **Caddy** | Automatic HTTPS; serves file bytes directly; reverse-proxies everything else to Next.js |
-| Uploads | **tus** resumable protocol — `@tus/server` mounted in Next.js, **Uppy Dashboard** (`@uppy/react` + `@uppy/tus`) in the browser | Caddy streams request bodies (no nginx-style buffering fights) |
-| Media probing | **ffprobe/ffmpeg** in the upload-complete hook | Duration, dimensions, thumbnail/poster generation |
-| Logging | Centralized logger — **pino** | Single logger module injected/imported everywhere; no stray `console.log` |
-| Lint/format | **Biome** | Scripts copied from `discord-worldclock-bot` (see implementation notes) |
-| UI | **Tailwind v4 + shadcn/ui**, lucide-react, sonner | Verify current shadcn/Next.js setup docs at implementation time |
-| Tables | **TanStack Table** (shadcn DataTable pattern) | User dashboard + admin file list / review queue |
-| Forms | react-hook-form + zod | zod schemas shared with server actions |
-| Data layer | Server Components + Server Actions + `revalidatePath` | No TanStack Query initially; add only if optimistic/live UI is needed later |
+| Layer             | Choice                                                                                                                         | Notes                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework         | **Next.js 16.2** (App Router, standalone output)                                                                               | ⚠️ Breaking changes vs. training data — read `node_modules/next/dist/docs/` before coding (per AGENTS.md). One app: upload page, dashboards, admin, auth, short-link redirects, OG pages |
+| Runtime / tooling | **Bun** (instead of node & npm)                                                                                                | Also builds and runs the standalone Next.js output                                                                                                                                       |
+| Language          | TypeScript everywhere                                                                                                          |                                                                                                                                                                                          |
+| Auth              | **Better Auth** with Discord social login                                                                                      | Scopes: `identify`, `guilds`                                                                                                                                                             |
+| Database          | **SQLite + Drizzle ORM**                                                                                                       | Litestream for continuous backup                                                                                                                                                         |
+| Edge / TLS        | **Caddy**                                                                                                                      | Automatic HTTPS; serves file bytes directly; reverse-proxies everything else to Next.js                                                                                                  |
+| Uploads           | **tus** resumable protocol — `@tus/server` mounted in Next.js, **Uppy Dashboard** (`@uppy/react` + `@uppy/tus`) in the browser | Caddy streams request bodies (no nginx-style buffering fights)                                                                                                                           |
+| Media probing     | **ffprobe/ffmpeg** in the upload-complete hook                                                                                 | Duration, dimensions, thumbnail/poster generation                                                                                                                                        |
+| Logging           | Centralized logger — **pino**                                                                                                  | Single logger module injected/imported everywhere; no stray `console.log`                                                                                                                |
+| Lint/format       | **Biome**                                                                                                                      | Scripts copied from `discord-worldclock-bot` (see implementation notes)                                                                                                                  |
+| UI                | **Tailwind v4 + shadcn/ui**, lucide-react, sonner                                                                              | Verify current shadcn/Next.js setup docs at implementation time                                                                                                                          |
+| Tables            | **TanStack Table** (shadcn DataTable pattern)                                                                                  | User dashboard + admin file list / review queue                                                                                                                                          |
+| Forms             | react-hook-form + zod                                                                                                          | zod schemas shared with server actions                                                                                                                                                   |
+| Data layer        | Server Components + Server Actions + `revalidatePath`                                                                          | No TanStack Query initially; add only if optimistic/live UI is needed later                                                                                                              |
 
 ### Explicitly rejected
 
@@ -121,10 +121,10 @@ traffic.
 
 One hostname for everything (path-based split; domain configurable via env var):
 
-| URL | Behavior |
-|---|---|
+| URL                                        | Behavior                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `{DOMAIN}/f/<file-id>/<original-name.ext>` | Canonical. Bytes served by Caddy. Extension in path + correct `Content-Type` for reliable Discord embeds. |
-| `{DOMAIN}/s/<short-code>` | Short link, resolved by Next.js. UA-dependent (below). |
+| `{DOMAIN}/s/<short-code>`                  | Short link, resolved by Next.js. UA-dependent (below).                                                    |
 
 - `file-id`: 128-bit random, URL-safe (e.g. 22-char base64url). Unguessable by design.
 - `short-code`: short random code, auto-generated at upload time.
@@ -196,7 +196,7 @@ Known platform constraints (accepted, not solvable on our side):
 - Actions: copy link, preview (native `<video>`/`<img>` in a dialog, thumbnail as poster),
   delete.
 - **Delete confirmation dialog** with a "don't show this again" checkbox; the opt-out is a
-  per-user setting applying to that dialog globally (dashboard *and* admin views), and can
+  per-user setting applying to that dialog globally (dashboard _and_ admin views), and can
   be re-enabled from user settings.
 - **User settings**: "Auto-delete oldest files to free quota" (Enable / Disable, default
   Disable), re-enable delete confirmations, quota usage display.
@@ -267,7 +267,7 @@ Known platform constraints (accepted, not solvable on our side):
 
 ## 8. Security model
 
-**Capability URLs, not per-download auth.** The unguessable 128-bit file ID *is* the
+**Capability URLs, not per-download auth.** The unguessable 128-bit file ID _is_ the
 credential — the same model as Discord's own CDN. Rationale (settled during design):
 
 - A redirect necessarily hands the client the final URL; "accessible only via redirect"
@@ -291,7 +291,7 @@ What we do instead:
 
 ## 9. Design & UX
 
-- **Dark theme first.** A light/dark toggle is nice-to-have; it does *not* need to respect
+- **Dark theme first.** A light/dark toggle is nice-to-have; it does _not_ need to respect
   system preference.
 - Tone: **not too "gamery," not flashy** — casual, clean, functional. Density and clarity
   over decoration (this is a utility used mid-conversation from Discord).
@@ -300,12 +300,12 @@ What we do instead:
 
 ## 10. Testing strategy (per AGENTS.md)
 
-| Level | Scope | Tooling (proposed) |
-|---|---|---|
-| Unit | Non-trivial business logic & data transformations: quota engine, auto-delete-oldest resolution, short-code/file-id generation, OG tag builder, UA sniffing, filename/content-type mapping | `bun test` |
-| Integration | Major modules & repositories: Drizzle repositories against a real temp SQLite file, tus hook chain (auth → quota → staging → finalize → DB row), cleanup jobs | `bun test` + temp dirs/DBs |
-| Component | Dashboard tables, review queue, delete-confirmation dialog (incl. "don't show again"), upload page states | Testing Library (once major UI parts exist) |
-| E2E | Critical flows: login gate → upload → copy link → link resolves/embeds (UA-sniffed) → delete kills link; admin approve/delete | Playwright (after major UI is implemented) |
+| Level       | Scope                                                                                                                                                                                     | Tooling (proposed)                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Unit        | Non-trivial business logic & data transformations: quota engine, auto-delete-oldest resolution, short-code/file-id generation, OG tag builder, UA sniffing, filename/content-type mapping | `bun test`                                  |
+| Integration | Major modules & repositories: Drizzle repositories against a real temp SQLite file, tus hook chain (auth → quota → staging → finalize → DB row), cleanup jobs                             | `bun test` + temp dirs/DBs                  |
+| Component   | Dashboard tables, review queue, delete-confirmation dialog (incl. "don't show again"), upload page states                                                                                 | Testing Library (once major UI parts exist) |
+| E2E         | Critical flows: login gate → upload → copy link → link resolves/embeds (UA-sniffed) → delete kills link; admin approve/delete                                                             | Playwright (after major UI is implemented)  |
 
 - Use **mock data factories** and the mocking/testing capabilities of cross-cutting
   libraries — notably Better Auth's testing utilities for session/user mocking — instead of
@@ -322,32 +322,32 @@ What we do instead:
 
 ## Resolved decisions (iteration 1)
 
-| # | Decision |
-|---|---|
-| 1 | Pending files are live immediately; review actions are **Approve / Delete** only. Preview must be effortless in the queue. Delete has a confirmation dialog with global "don't show again" opt-out. |
-| 2 | Admins: hardcoded Discord user ID list in env/config. |
-| 3 | Guilds: allowed guild ID list in env/config. No management UI in v1. |
-| 4 | Dynamic per-user quota = `STORAGE_LIMIT / active_users`; over-quota users can't upload until they delete. Per-user opt-in "auto-delete oldest files to free quota". |
-| 5 | Short links auto-generated at upload; copy button on success (mobile-compatible). |
-| 6 | Failed/abandoned uploads are deleted from disk (staging GC). File expiry implemented but defaults to "never". |
-| 7 | One hostname, path-based split (`/f/*` files, `/s/*` short links). Domain from env var; compatible with Caddy auto-HTTPS. |
-| 8 | Docker Compose; standalone Next.js in a container; Bun as runtime. |
-| 9 | Audio embeds in scope for v1. |
-| 10 | Public-URL disclaimer added to Security model (§8). |
-| 11 | Name: **Discord File Server**. |
+| #   | Decision                                                                                                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pending files are live immediately; review actions are **Approve / Delete** only. Preview must be effortless in the queue. Delete has a confirmation dialog with global "don't show again" opt-out. |
+| 2   | Admins: hardcoded Discord user ID list in env/config.                                                                                                                                               |
+| 3   | Guilds: allowed guild ID list in env/config. No management UI in v1.                                                                                                                                |
+| 4   | Dynamic per-user quota = `STORAGE_LIMIT / active_users`; over-quota users can't upload until they delete. Per-user opt-in "auto-delete oldest files to free quota".                                 |
+| 5   | Short links auto-generated at upload; copy button on success (mobile-compatible).                                                                                                                   |
+| 6   | Failed/abandoned uploads are deleted from disk (staging GC). File expiry implemented but defaults to "never".                                                                                       |
+| 7   | One hostname, path-based split (`/f/*` files, `/s/*` short links). Domain from env var; compatible with Caddy auto-HTTPS.                                                                           |
+| 8   | Docker Compose; standalone Next.js in a container; Bun as runtime.                                                                                                                                  |
+| 9   | Audio embeds in scope for v1.                                                                                                                                                                       |
+| 10  | Public-URL disclaimer added to Security model (§8).                                                                                                                                                 |
+| 11  | Name: **Discord File Server**.                                                                                                                                                                      |
 
 ## Resolved decisions (iteration 2)
 
-| # | Decision |
-|---|---|
-| 1 | Active user (quota divisor) = user with ≥ 1 stored file. Not time-based; per-user quota extensions deferred. |
-| 2 | Auto-delete removes oldest files by upload date, regardless of review status. |
-| 3 | Per-file max = user's current quota; optional `MAX_FILE_SIZE` env var as a global cap. |
-| 4 | All non-executable file types allowed. Multimedia embeds as player; other files embed as an OG card (original filename incl. extension) whose link direct-downloads. Executables blocked at upload. |
-| 5 | Deletes keep tombstone DB rows for audit; bytes are removed. |
-| 6 | Testing stack confirmed: `bun test` (unit/integration), Testing Library (components), Playwright (e2e). |
-| 7 | Logger: pino. |
-| 8 | No user-configurable expiry; `DEFAULT_FILE_EXPIRY` env var only (unset = never). |
+| #   | Decision                                                                                                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Active user (quota divisor) = user with ≥ 1 stored file. Not time-based; per-user quota extensions deferred.                                                                                        |
+| 2   | Auto-delete removes oldest files by upload date, regardless of review status.                                                                                                                       |
+| 3   | Per-file max = user's current quota; optional `MAX_FILE_SIZE` env var as a global cap.                                                                                                              |
+| 4   | All non-executable file types allowed. Multimedia embeds as player; other files embed as an OG card (original filename incl. extension) whose link direct-downloads. Executables blocked at upload. |
+| 5   | Deletes keep tombstone DB rows for audit; bytes are removed.                                                                                                                                        |
+| 6   | Testing stack confirmed: `bun test` (unit/integration), Testing Library (components), Playwright (e2e).                                                                                             |
+| 7   | Logger: pino.                                                                                                                                                                                       |
+| 8   | No user-configurable expiry; `DEFAULT_FILE_EXPIRY` env var only (unset = never).                                                                                                                    |
 
 ## Open questions
 

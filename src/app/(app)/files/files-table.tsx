@@ -1,18 +1,10 @@
 "use client";
-// TanStack Table v8 is not React Compiler compatible (the table instance is
-// mutated during render); compiler memoization wedges sorting in a render
-// loop. Opt this module out and memoize inputs by hand.
-"use no memo";
 
 import {
   type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
   type SortingState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
-import { ArrowUpDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteFileButton } from "@/components/files/delete-file-button";
@@ -22,8 +14,12 @@ import {
   StatusBadge,
   ThumbCell,
 } from "@/components/files/file-cells";
+import {
+  type FilesTableFeatures,
+  filesTableFeatures,
+  sortableHeader,
+} from "@/components/files/files-table-features";
 import { PreviewDialog } from "@/components/files/preview-dialog";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -34,27 +30,6 @@ import {
 } from "@/components/ui/table";
 import type { FileView } from "@/lib/file-view";
 import { formatBytes } from "@/lib/units";
-
-function sortableHeader(label: string) {
-  return ({
-    column,
-  }: {
-    column: {
-      toggleSorting: (desc?: boolean) => void;
-      getIsSorted: () => false | "asc" | "desc";
-    };
-  }) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-3"
-      onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-    >
-      {label}
-      <ArrowUpDown className="size-3.5" />
-    </Button>
-  );
-}
 
 export function FilesTable({
   files,
@@ -69,7 +44,7 @@ export function FilesTable({
 
   // Stable identity across renders — TanStack derives state from its inputs
   // and a fresh array every render can wedge it in a re-render loop.
-  const columns: ColumnDef<FileView>[] = useMemo(
+  const columns: ColumnDef<FilesTableFeatures, FileView>[] = useMemo(
     () => [
       {
         id: "thumb",
@@ -125,13 +100,12 @@ export function FilesTable({
     [skipConfirm],
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features: filesTableFeatures,
     data: files,
     columns,
     state: { sorting },
     onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
   if (files.length === 0) {
@@ -150,9 +124,7 @@ export function FilesTable({
             <TableRow key={hg.id}>
               {hg.headers.map((h) => (
                 <TableHead key={h.id}>
-                  {h.isPlaceholder
-                    ? null
-                    : flexRender(h.column.columnDef.header, h.getContext())}
+                  {h.isPlaceholder ? null : <table.FlexRender header={h} />}
                 </TableHead>
               ))}
             </TableRow>
@@ -161,9 +133,9 @@ export function FilesTable({
         <TableBody>
           {table.getRowModel().rows.map((row) => (
             <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => (
+              {row.getAllCells().map((cell) => (
                 <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  <table.FlexRender cell={cell} />
                 </TableCell>
               ))}
             </TableRow>

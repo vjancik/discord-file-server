@@ -1,7 +1,7 @@
 # Dependency regressions & version pins
 
 Upstream regressions that force us off the latest version of a dependency.
-Each entry records *why* the pin exists so a future bump (or dependabot PR)
+Each entry records _why_ the pin exists so a future bump (or dependabot PR)
 doesn't silently reintroduce the break. Remove the pin once the upstream fix
 lands and is verified.
 
@@ -31,6 +31,7 @@ exists in the client React build). This is an upstream regression — a
 `"use client"` boundary that 1.6.5 dropped from a primitive's build output.
 
 **How it manifests:**
+
 - `next build` — fails hard: "Failed to collect page data" (fast, deterministic).
 - `next dev` / Playwright e2e — the dev webserver crashes on first render of an
   `(app)` route, so Playwright's `webServer` never comes up and the run **hangs
@@ -40,10 +41,10 @@ exists in the client React build). This is an upstream regression — a
 
 **Bisect result** (via `next build`, which fails fast instead of hanging):
 
-| radix-ui | build |
-|----------|-------|
-| 1.6.1 (pre-bump) | ✓ |
-| 1.6.4 | ✓ |
+| radix-ui           | build                               |
+| ------------------ | ----------------------------------- |
+| 1.6.1 (pre-bump)   | ✓                                   |
+| 1.6.4              | ✓                                   |
 | 1.6.5 (dependabot) | ✗ `createContext is not a function` |
 
 `react` (19.2.4 → 19.2.8) and `next` (16.2.10 → 16.2.11) were both ruled out:

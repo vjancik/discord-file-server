@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM oven/bun:1.3-slim AS base
+FROM oven/bun:1.4-slim AS base
 
 # ── Build ──────────────────────────────────────────────────────────────────────
 FROM base AS builder
@@ -33,45 +33,45 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates wget unzip xz-utils \
     && rm -rf /var/lib/apt/lists/* && mkdir -p /out
 
-RUN --mount=type=cache,id=yt-dlp-2026-07-04-$TARGETARCH,target=/cache \
+RUN --mount=type=cache,id=yt-dlp-2026-12-12-$TARGETARCH,target=/cache \
     if [ "$TARGETARCH" = "amd64" ]; then \
-        YT_DLP_URL="https://github.com/yt-dlp/yt-dlp/releases/download/2026.07.04/yt-dlp_linux"; \
+        YT_DLP_URL="https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_linux"; \
     elif [ "$TARGETARCH" = "arm64" ]; then \
-        YT_DLP_URL="https://github.com/yt-dlp/yt-dlp/releases/download/2026.07.04/yt-dlp_linux_aarch64"; \
+        YT_DLP_URL="https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_linux_aarch64"; \
     else \
         echo "Unsupported TARGETARCH: $TARGETARCH" && exit 1; \
     fi \
-    && ( [ -s /cache/yt-dlp-2026-07-04 ] || wget -q -O /cache/yt-dlp-2026-07-04 "$YT_DLP_URL" ) \
-    && cp /cache/yt-dlp-2026-07-04 /out/yt-dlp \
+    && ( [ -s /cache/yt-dlp-2026-12-12 ] || wget -q -O /cache/yt-dlp-2026-12-12 "$YT_DLP_URL" ) \
+    && cp /cache/yt-dlp-2026-12-12 /out/yt-dlp \
     && chmod +x /out/yt-dlp
 
-RUN --mount=type=cache,id=deno-v2-7-9-$TARGETARCH,target=/cache \
+RUN --mount=type=cache,id=deno-v2-9-9-$TARGETARCH,target=/cache \
     if [ "$TARGETARCH" = "amd64" ]; then \
-        DENO_URL="https://github.com/denoland/deno/releases/download/v2.7.9/deno-x86_64-unknown-linux-gnu.zip"; \
+        DENO_URL="https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-unknown-linux-gnu.zip"; \
     elif [ "$TARGETARCH" = "arm64" ]; then \
-        DENO_URL="https://github.com/denoland/deno/releases/download/v2.7.9/deno-aarch64-unknown-linux-gnu.zip"; \
+        DENO_URL="https://github.com/denoland/deno/releases/download/v2.9.9/deno-aarch64-unknown-linux-gnu.zip"; \
     else \
         echo "Unsupported TARGETARCH: $TARGETARCH" && exit 1; \
     fi \
-    && ( [ -s /cache/deno-v2-7-9 ] || ( wget -q -O /cache/deno-v2-7-9.zip "$DENO_URL" \
-        && unzip -o /cache/deno-v2-7-9.zip deno -d /cache \
-        && mv /cache/deno /cache/deno-v2-7-9 \
-        && rm /cache/deno-v2-7-9.zip ) ) \
-    && cp /cache/deno-v2-7-9 /out/deno \
+    && ( [ -s /cache/deno-v2-9-9 ] || ( wget -q -O /cache/deno-v2-9-9.zip "$DENO_URL" \
+        && unzip -o /cache/deno-v2-9-9.zip deno -d /cache \
+        && mv /cache/deno /cache/deno-v2-9-9 \
+        && rm /cache/deno-v2-9-9.zip ) ) \
+    && cp /cache/deno-v2-9-9 /out/deno \
     && chmod +x /out/deno
 
 # BtbN rolling "latest" builds; the tarball unpacks to
-# ffmpeg-n8.1-latest-<arch>-gpl-8.1/bin/{ffmpeg,ffprobe,ffplay}.
-RUN --mount=type=cache,id=ffmpeg-n8-1-$TARGETARCH,target=/cache \
+# ffmpeg-n9.1-latest-<arch>-gpl-9.1/bin/{ffmpeg,ffprobe,ffplay}.
+RUN --mount=type=cache,id=ffmpeg-n9-1-$TARGETARCH,target=/cache \
     if [ "$TARGETARCH" = "amd64" ]; then \
-        FFMPEG_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz"; \
+        FFMPEG_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-linux64-gpl-9.1.tar.xz"; \
     elif [ "$TARGETARCH" = "arm64" ]; then \
-        FFMPEG_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linuxarm64-gpl-8.1.tar.xz"; \
+        FFMPEG_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-linuxarm64-gpl-9.1.tar.xz"; \
     else \
         echo "Unsupported TARGETARCH: $TARGETARCH" && exit 1; \
     fi \
-    && ( [ -s /cache/ffmpeg-n8.1.tar.xz ] || wget -q -O /cache/ffmpeg-n8.1.tar.xz "$FFMPEG_URL" ) \
-    && tar -xJf /cache/ffmpeg-n8.1.tar.xz --strip-components=2 -C /out \
+    && ( [ -s /cache/ffmpeg-n9.1.tar.xz ] || wget -q -O /cache/ffmpeg-n9.1.tar.xz "$FFMPEG_URL" ) \
+    && tar -xJf /cache/ffmpeg-n9.1.tar.xz --strip-components=2 -C /out \
         --wildcards "*/bin/ffmpeg" "*/bin/ffprobe"
 
 # ── Next.js web app ────────────────────────────────────────────────────────────

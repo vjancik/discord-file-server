@@ -61,8 +61,7 @@ export type ProbeThumbnail = {
 /** exact > approx > rough; "unknown" means no basis for a number at all. */
 export type SizeConfidence = "exact" | "approx" | "rough";
 export type SizeEstimate =
-  | { confidence: SizeConfidence; bytes: number }
-  | { confidence: "unknown" };
+  { confidence: SizeConfidence; bytes: number } | { confidence: "unknown" };
 
 /** One downloadable choice: a single complete format or a video+audio pair. */
 export type Candidate = {

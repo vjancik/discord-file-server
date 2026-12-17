@@ -19,7 +19,7 @@ expansion, not cleanup.
   gives **0** diagnostics, because `css.parser.tailwindDirectives: true` already
   parses the Tailwind v4 at-rules. The override predates it and is now dead.
 - **Keep `css.parser.tailwindDirectives`.** You already have it; job-hunt had to
-  add it. Without it, `@apply`/`@utility` are *parse errors* and Biome silently
+  add it. Without it, `@apply`/`@utility` are _parse errors_ and Biome silently
   skips the whole file — it reports the error but formats nothing.
 - **Exclude `.claude/settings.local.json`.** Biome reads `.gitignore`,
   `.ignore` and `.git/info/exclude` — **not** the global
@@ -31,16 +31,16 @@ expansion, not cleanup.
 
 Measured on this repo with `biome lint --max-diagnostics=none --only=<domain> .`:
 
-| domain | hits | verdict |
-|---|---|---|
-| `test` | **310** | Adopt. 303 are `useConsistentTestIt` defaulting to `it()`; this repo is 300 `test(` / 0 `it(`. Set **both** `function: "test"` **and** `withinDescribe: "test"` — there are 69 `describe` blocks, and setting only `function` leaves every nested test flagged. That drops it to the 7 real `noConditionalExpect` hits. |
-| `tailwind` | **29** | Adopt `useSortedClasses` with `functions: ["cn", "cva", "clsx", "twMerge"]` (45 `cn`, 2 `cva` here). Without `functions`, calls outside a `className` attribute are invisible to it. Fix is **unsafe** — apply with `--fix --unsafe` and re-run e2e. |
-| `types` | **12** | **Worth measuring properly here, unlike job-hunt.** Our objection there was that Biome's inference doesn't model `noUncheckedIndexedAccess`, which made 9 of 25 `noUnnecessaryConditions` false positives — this repo doesn't set that flag, so the objection doesn't transfer. Note the 2 `useArraySortCompare`: bare `.sort()` is lexicographic, so `[3, 10]` sorts to `[10, 3]`. That was a real latent bug in job-hunt. |
-| `drizzle` | **0** | Enable anyway — it's free and you're the only one of the two projects with an ORM, so nothing else is watching this. |
-| `playwright` | **0** | Enable, scoped to `e2e/**`. Clean today; the rules catch flaky-wait patterns. In job-hunt, unscoped they misfired on non-test code (a `page.waitForTimeout` in a production driver, an unrelated local `describe()`). |
-| `project` | **550** | Skip. 449 are `useImportExtensions`, which is wrong under Bun — extensionless imports resolve fine and are the house style. |
-| `next` | **0** | Already set, and genuinely nothing to find — 0 even with every Next rule forced on. Keep as a guard. |
-| `react` | **43** | Already set, but at `"recommended"`, which finds **0**. Raising it to `"all"` surfaces 43: `noJsxPropsBind` 20, `noLeakedRender` 9, `useComponentExportOnlyModules` 9, `useUniqueElementIds` 5. See §3 on why `"all"` is a separate lever from the nursery question. |
+| domain       | hits    | verdict                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test`       | **310** | Adopt. 303 are `useConsistentTestIt` defaulting to `it()`; this repo is 300 `test(` / 0 `it(`. Set **both** `function: "test"` **and** `withinDescribe: "test"` — there are 69 `describe` blocks, and setting only `function` leaves every nested test flagged. That drops it to the 7 real `noConditionalExpect` hits.                                                                                                     |
+| `tailwind`   | **29**  | Adopt `useSortedClasses` with `functions: ["cn", "cva", "clsx", "twMerge"]` (45 `cn`, 2 `cva` here). Without `functions`, calls outside a `className` attribute are invisible to it. Fix is **unsafe** — apply with `--fix --unsafe` and re-run e2e.                                                                                                                                                                        |
+| `types`      | **12**  | **Worth measuring properly here, unlike job-hunt.** Our objection there was that Biome's inference doesn't model `noUncheckedIndexedAccess`, which made 9 of 25 `noUnnecessaryConditions` false positives — this repo doesn't set that flag, so the objection doesn't transfer. Note the 2 `useArraySortCompare`: bare `.sort()` is lexicographic, so `[3, 10]` sorts to `[10, 3]`. That was a real latent bug in job-hunt. |
+| `drizzle`    | **0**   | Enable anyway — it's free and you're the only one of the two projects with an ORM, so nothing else is watching this.                                                                                                                                                                                                                                                                                                        |
+| `playwright` | **0**   | Enable, scoped to `e2e/**`. Clean today; the rules catch flaky-wait patterns. In job-hunt, unscoped they misfired on non-test code (a `page.waitForTimeout` in a production driver, an unrelated local `describe()`).                                                                                                                                                                                                       |
+| `project`    | **550** | Skip. 449 are `useImportExtensions`, which is wrong under Bun — extensionless imports resolve fine and are the house style.                                                                                                                                                                                                                                                                                                 |
+| `next`       | **0**   | Already set, and genuinely nothing to find — 0 even with every Next rule forced on. Keep as a guard.                                                                                                                                                                                                                                                                                                                        |
+| `react`      | **43**  | Already set, but at `"recommended"`, which finds **0**. Raising it to `"all"` surfaces 43: `noJsxPropsBind` 20, `noLeakedRender` 9, `useComponentExportOnlyModules` 9, `useUniqueElementIds` 5. See §3 on why `"all"` is a separate lever from the nursery question.                                                                                                                                                        |
 
 Not applicable: solid, svelte, vue, qwik, reactNative, turborepo.
 
@@ -51,7 +51,7 @@ Not applicable: solid, svelte, vue, qwik, reactNative, turborepo.
   while naming the rule explicitly works. Every rule in §2 marked nursery —
   `useConsistentTestIt`, `useSortedClasses`, all 11 Playwright rules, most of
   `types` — must be listed one by one under `linter.rules.nursery`.
-- **`"recommended"` vs `"all"` is a *different* lever, and it does work.** The
+- **`"recommended"` vs `"all"` is a _different_ lever, and it does work.** The
   point above is only about nursery. For non-nursery rules the level decides
   real coverage: measured here, `react: "recommended"` finds **0** and
   `react: "all"` finds **43** (job-hunt: 0 → 72, same four rules). So a domain
@@ -70,7 +70,7 @@ Not applicable: solid, svelte, vue, qwik, reactNative, turborepo.
   164 autofixes produced 25 typecheck errors, all where `!` was load-bearing
   (`arr[0]` after a length check, a SQL `RETURNING` row). Irrelevant here at 0
   hits, but relevant if `noUncheckedIndexedAccess` is ever turned on.
-- **Suppression comments must be the *immediately* preceding comment.** A reason
+- **Suppression comments must be the _immediately_ preceding comment.** A reason
   wrapped across several `//` lines is silently ignored and the rule still
   fires — keep the reason on the directive line and put prose in a block above.
   In JSX, `{/* biome-ignore */}` **cannot** precede the root element of a

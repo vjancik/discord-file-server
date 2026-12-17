@@ -11,8 +11,7 @@ project. Ordered lists within each section are roughly by severity.
       in an in-memory staging ledger and passed into `planUpload` as
       `pendingBytes`, so concurrent uploads check against committed + pending
       usage (see `docs/capacity.md`).
-- [x] **No cap on in-flight staging bytes.** Fixed: mandatory `STAGING_LIMIT`
-      + full-size reservations at creation; uploads that don't fit wait (429
+- [x] **No cap on in-flight staging bytes.** Fixed: mandatory `STAGING_LIMIT` + full-size reservations at creation; uploads that don't fit wait (429
       retry) or fail fast (see `docs/capacity.md`).
 - [x] **No `busy_timeout` pragma on SQLite.** Two concurrent writes (e.g. two
       uploads finalizing simultaneously) can throw `SQLITE_BUSY` and fail a
@@ -72,7 +71,7 @@ project. Ordered lists within each section are roughly by severity.
 
 - [ ] **No CI.** Nothing runs typecheck/lint/tests/e2e on push. This is the
       single highest-leverage gap: it converts all existing quality work into
-      *visible* quality.
+      _visible_ quality.
 - [ ] **tus hook chain has no integration test** below the e2e level —
       `onUploadCreate` gate ordering, auto-delete execution path, error-shape
       mapping. (The plan called for this; it wasn't written.)
@@ -121,7 +120,7 @@ project. Ordered lists within each section are roughly by severity.
 - PRD stack table lists **react-hook-form + zod for forms** — never used;
   settings ended up as switches calling server actions directly. Reconcile the
   PRD rather than leaving the drift ambient.
-- "Integration tests for major modules" — the upload endpoint (arguably *the*
+- "Integration tests for major modules" — the upload endpoint (arguably _the_
   major module) has only e2e coverage (see Testing).
 
 ## Suggested resolution order (one focused day)

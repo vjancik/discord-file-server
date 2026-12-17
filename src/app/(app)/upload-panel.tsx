@@ -1,8 +1,8 @@
 "use client";
 
-import Uppy from "@uppy/core";
+import Uppy, { type Meta } from "@uppy/core";
 import Dashboard from "@uppy/react/dashboard";
-import Tus from "@uppy/tus";
+import Tus, { type TusBody } from "@uppy/tus";
 import { TriangleAlert } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
@@ -61,7 +61,7 @@ const DEFAULT_X_TIME_LEFT = "%{time} left";
 const SPEED_REFRESH_MS = 500;
 
 function createUppy() {
-  return new Uppy({
+  return new Uppy<Meta, TusBody>({
     restrictions: { maxNumberOfFiles: 10 },
     onBeforeFileAdded: (file) => {
       if (isBlockedExtension(file.name ?? "")) {
@@ -187,8 +187,10 @@ export function UploadPanel({ remainingBytes }: { remainingBytes: number }) {
       // The retry budget can exhaust while still waiting (last response was
       // a 429, so no successful POST ever dismissed the wait toast).
       toast.dismiss(WAIT_TOAST_ID);
-      const detail =
-        typeof response?.body === "string" ? response.body : undefined;
+      // @uppy/tus forwards the final server response as `body.xhr` (the
+      // rejection reason our tus hooks send as the response text).
+      const xhr = response?.body?.xhr;
+      const detail = xhr?.responseText.trim();
       toast.error(detail || "Upload failed. Please try again.");
     };
     // Cancelling the waiting file must clear the toast too — no further

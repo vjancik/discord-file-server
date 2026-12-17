@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
   // exposed through the Cloudflare tunnel (bun run tunnel:dev). Dev-only
   // setting; production builds ignore it.
   allowedDevOrigins: process.env.DOMAIN ? [process.env.DOMAIN] : [],
+  // Tailwind v4 via its Turbopack loader (replaces @tailwindcss/postcss).
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
 };
 
 export default nextConfig;
